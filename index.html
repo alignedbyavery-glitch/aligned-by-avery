@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aligned by Avery — Client Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     Aligned by Avery — Health Coaching Dashboard (Supabase)
+     ============================================================ */
+
+  :root {
+    --cream: #faf6f0;
+    --cream-2: #ede2cf;
+    --sage: #9b6b7d;           /* dark mauve (primary) */
+    --sage-dark: #6e4555;      /* deep mauve (hover/active) */
+    --sage-light: #d4b5be;
+    --black: #1a1a1a;
+    --tan: #8a5a6a;
+    --tan-soft: #ead7dc;
+    --ink: #1a1a1a;
+    --ink-soft: #555550;
+    --muted: #a8a39c;
+    --line: #e0d6c4;
+    --white: #ffffff;
+    --danger: #a04848;
+    --success: #6b8e6b;
+    --shadow: 0 1px 2px rgba(40,30,30,.05), 0 4px 16px rgba(40,30,30,.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--cream); color: var(--ink); font-size: 15px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; font-weight: 500; color: var(--ink); margin: 0; letter-spacing: 0.2px; }
+  h1 { font-size: 32px; }
+  h2 { font-size: 24px; }
+  h3 { font-size: 20px; }
+  h4 { font-size: 17px; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; font-size: 12px; color: var(--ink-soft); }
+  p { margin: 0 0 8px; }
+  a { color: var(--sage-dark); }
+  button { font-family: inherit; cursor: pointer; }
+  input, textarea, select {
+    font-family: inherit; font-size: 14px; color: var(--ink);
+    background: var(--white); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 12px; outline: none; width: 100%;
+    transition: border-color .15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--sage); }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--sage); color: white; border: none;
+    padding: 10px 18px; border-radius: 999px; font-weight: 500; font-size: 14px;
+    transition: background .15s, transform .1s;
+  }
+  .btn:hover { background: var(--sage-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--sage-dark); border: 1px solid var(--sage-light); }
+  .btn.ghost:hover { background: var(--cream-2); }
+  .btn.tan { background: var(--tan); }
+  .btn.tan:hover { background: #6e4555; }
+  .btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn.danger:hover { background: var(--danger); color: white; }
+  .btn.tiny { padding: 6px 12px; font-size: 12px; }
+
+  /* ===== LOGIN ===== */
+  #loginScreen, #checkEmailScreen, #noAccessScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: radial-gradient(ellipse at top, var(--cream-2) 0%, var(--cream) 60%);
+  }
+  #checkEmailScreen, #noAccessScreen { display: none; }
+  .login-card {
+    background: var(--white); border: 1px solid var(--line);
+    border-radius: 16px; padding: 40px 36px;
+    width: 100%; max-width: 420px; box-shadow: var(--shadow);
+  }
+  .login-brand { text-align: center; margin-bottom: 28px; }
+  .login-brand .logo-mark {
+    width: 56px; height: 56px; margin: 0 auto 12px;
+    border-radius: 50%; background: var(--sage); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 28px; font-style: italic;
+  }
+  .login-brand h1 { font-style: italic; font-size: 28px; }
+  .login-brand .tagline { color: var(--ink-soft); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+  .login-form .field { margin-bottom: 16px; }
+  .login-form .btn { width: 100%; margin-top: 8px; padding: 12px; }
+  .login-error { color: var(--danger); font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
+  .login-help { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
+  .check-email-icon { font-size: 56px; text-align: center; margin-bottom: 12px; }
+
+  /* ===== APP LAYOUT ===== */
+  #app { display: none; min-height: 100vh; }
+  .topbar {
+    background: var(--white); border-bottom: 1px solid var(--line);
+    padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; }
+  .topbar-brand .logo-mark { width: 32px; height: 32px; font-size: 18px; border-radius: 50%; background: var(--sage); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+  .topbar-brand .name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .badge { background: var(--cream-2); color: var(--ink-soft); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+  .badge.coach { background: var(--tan-soft); color: #7a4f5f; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px; }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--sage) 0%, #1a1a1a 100%);
+    color: white; border-radius: 16px; padding: 28px;
+    margin-bottom: 24px;
+  }
+  .hero .greeting { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.85; }
+  .hero h1 { color: white; font-style: italic; margin-top: 4px; }
+  .hero .sub { opacity: 0.9; margin-top: 6px; font-size: 14px; }
+  .progress-block { margin-top: 22px; }
+  .progress-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; opacity: 0.95; margin-bottom: 8px; }
+  .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--tan-soft); border-radius: 999px; transition: width .4s; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .hero-stat { background: rgba(255,255,255,0.1); border-radius: 10px; padding: 14px; }
+  .hero-stat .num { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 500; }
+  .hero-stat .lbl { font-size: 12px; opacity: 0.85; letter-spacing: 0.6px; text-transform: uppercase; margin-top: 2px; }
+
+  /* ===== TABS ===== */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 24px; overflow-x: auto; }
+  .tab { background: none; border: none; padding: 12px 16px; color: var(--ink-soft); font-weight: 500; font-size: 14px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--sage-dark); border-bottom-color: var(--sage); }
+
+  /* ===== CARDS ===== */
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .card-head h2 { font-style: italic; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .link-tile { background: var(--cream-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-decoration: none; color: var(--ink); transition: all .15s; display: flex; align-items: center; gap: 12px; overflow: hidden; }
+  .link-tile:hover { border-color: var(--sage); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .link-tile .ico { width: 38px; height: 38px; border-radius: 10px; background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .link-tile > div:last-child { min-width: 0; flex: 1; }
+  .link-tile .ttl { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .link-tile .sub { font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  td input, td textarea, td select { padding: 6px 8px; font-size: 13px; }
+  td .btn.tiny { white-space: nowrap; }
+  .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
+
+  .info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .meta { color: var(--ink-soft); font-size: 13px; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; }
+  .pill.sage { background: var(--sage-light); color: var(--sage-dark); }
+  .pill.tan { background: var(--tan-soft); color: #7a4f5f; }
+  .pill.muted { background: var(--cream-2); color: var(--ink-soft); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(40,40,35,0.4); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 200; }
+  .modal-bg.show { display: flex; }
+  .modal { background: var(--white); border-radius: 16px; padding: 28px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .modal h3 { font-style: italic; margin-bottom: 16px; }
+  .modal .field { margin-bottom: 14px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+  .coach-bar { background: var(--tan-soft); border: 1px solid var(--tan); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .coach-bar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .client-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .client-tile { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 18px; cursor: pointer; transition: all .15s; }
+  .client-tile:hover { border-color: var(--sage); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .client-tile .name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .client-tile .meta { font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; }
+  .client-tile .mini-bar { width: 100%; height: 4px; background: var(--cream-2); border-radius: 999px; overflow: hidden; }
+  .client-tile .mini-fill { height: 100%; background: var(--sage); }
+  .client-tile .mini-stats { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-soft); margin-top: 6px; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: white; padding: 12px 20px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 300; }
+  .toast.show { opacity: 1; }
+
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row > * { flex: 1; }
+  .row .shrink { flex: 0 0 auto; }
+
+  details.coach-edit { background: var(--cream-2); border-radius: 10px; padding: 12px 14px; margin-top: 8px; }
+  details.coach-edit summary { cursor: pointer; font-size: 12px; color: var(--ink-soft); font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; }
+  details.coach-edit[open] summary { margin-bottom: 10px; }
+
+  .stack > * + * { margin-top: 16px; }
+  .small { font-size: 12px; color: var(--ink-soft); }
+  .center { text-align: center; }
+  .hidden { display: none !important; }
+
+  .loading-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; color: var(--ink-soft); }
+  .spinner { width: 32px; height: 32px; border: 3px solid var(--cream-2); border-top-color: var(--sage); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) {
+    .container { padding: 18px; }
+    .hero { padding: 22px; }
+    .hero-stats { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+    .topbar { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOADING ===== -->
+<div id="loadingScreen" class="loading-screen">
+  <div class="spinner"></div>
+  <div>Loading…</div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div id="loginScreen" style="display:none">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo-mark">a</div>
+      <h1>Aligned by Avery</h1>
+      <div class="tagline">Client Portal</div>
+    </div>
+    <form id="loginForm" class="login-form" autocomplete="off">
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="loginEmail" placeholder="you@email.com" required autocomplete="email" />
+      </div>
+      <button class="btn" type="submit" id="loginBtn">Send me a login link</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+    <div class="login-help">No password needed. We'll email you a one-tap link.<br>Trouble? Email <a href="mailto:alignedbyavery@gmail.com">alignedbyavery@gmail.com</a></div>
+  </div>
+</div>
+
+<!-- ===== CHECK EMAIL ===== -->
+<div id="checkEmailScreen">
+  <div class="login-card">
+    <div class="check-email-icon">✉️</div>
+    <h2 style="text-align:center; font-style:italic;">Check your email</h2>
+    <p style="text-align:center; color: var(--ink-soft); margin-top: 12px;">We sent a login link to <strong id="checkEmailAddr"></strong>. Click it to sign in.</p>
+    <p style="text-align:center; color: var(--muted); font-size: 13px; margin-top: 18px;">The link expires in 1 hour. Check your spam folder if it doesn't arrive.</p>
+    <div style="text-align:center; margin-top: 20px;">
+      <button class="btn ghost" onclick="backToLogin()">Use a different email</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NO ACCESS ===== -->
+<div id="noAccessScreen">
+  <div class="login-card">
+    <h2 style="text-align:center; font-style:italic;">Hi there 👋</h2>
+    <p style="text-align: center; color: var(--ink-soft); margin-top: 12px;">
+      We couldn't find a client record for <strong id="noAccessEmail"></strong>.
+    </p>
+    <p style="text-align: center; color: var(--ink-soft);">
+      Please email <a href="mailto:alignedbyavery@gmail.com">alignedbyavery@gmail.com</a> so Avery can set up your account.
+    </p>
+    <div style="text-align:center; margin-top: 20px;">
+      <button class="btn ghost" onclick="signOut()">Sign out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="logo-mark">a</div>
+      <div class="name">Aligned by Avery</div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge" id="userBadge">—</span>
+      <button class="btn ghost tiny" onclick="signOut()">Sign out</button>
+    </div>
+  </div>
+  <div class="container" id="mainView"></div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Supabase JS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const SUPABASE_URL = 'https://mflbvrysxylgcarfhavu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_WvUe5B-BmduOIzfVQK3PJQ_Da5naDMS';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+});
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let CURRENT_USER = null;       // Supabase auth user
+let IS_COACH = false;
+let MY_CLIENT_ID = null;       // for client logins
+let VIEWING_CLIENT_ID = null;  // for coach viewing a client
+let DATA = { clients: [], links: {} };
+let CURRENT_TAB = 'overview';
+
+/* ============================================================
+   INIT — runs on page load
+   ============================================================ */
+async function init() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      await onAuthSuccess();
+    } else {
+      showLogin();
+    }
+  } catch (e) {
+    console.error('Init error:', e);
+    showLogin();
+    showError('Could not connect. Please refresh.');
+  }
+
+  // React to login/logout events (e.g. when magic link redirects back)
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && (!CURRENT_USER || CURRENT_USER.id !== session.user.id)) {
+      await onAuthSuccess();
+    }
+    if (event === 'SIGNED_OUT') {
+      CURRENT_USER = null; IS_COACH = false; MY_CLIENT_ID = null; VIEWING_CLIENT_ID = null;
+      showLogin();
+    }
+  });
+}
+
+async function onAuthSuccess() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) { showLogin(); return; }
+  CURRENT_USER = user;
+
+  showLoading();
+
+  // Load profile (created automatically by DB trigger on signup)
+  const { data: profile, error: profileErr } = await sb
+    .from('profiles').select('is_coach').eq('id', user.id).maybeSingle();
+  if (profileErr) console.warn('profile fetch:', profileErr);
+  IS_COACH = !!(profile && profile.is_coach);
+
+  // Load shared links (every authenticated user can read these)
+  const { data: settings } = await sb.from('settings').select('links').eq('id', 1).maybeSingle();
+  DATA.links = (settings && settings.links) || {};
+
+  if (IS_COACH) {
+    await loadAllClients();
+    enterApp();
+    renderCoachHome();
+  } else {
+    // Find the client record auto-linked to this user (by the DB trigger on signup)
+    const { data: client } = await sb
+      .from('clients').select('*').eq('user_id', user.id).maybeSingle();
+    if (!client) {
+      // No matching client record → show "contact your coach" screen
+      document.getElementById('noAccessEmail').textContent = user.email;
+      hideAll(); document.getElementById('noAccessScreen').style.display = 'flex';
+      return;
+    }
+    MY_CLIENT_ID = client.id;
+    DATA.clients = [client];  // single client for client view
+    await loadClientDetails(client.id);
+    enterApp();
+    renderClientView(client.id);
+  }
+}
+
+/* ============================================================
+   DATA LOADERS
+   ============================================================ */
+async function loadAllClients() {
+  const { data, error } = await sb.from('clients').select('*').order('name');
+  if (error) { console.error('loadAllClients', error); return; }
+  DATA.clients = data || [];
+}
+
+async function loadClientDetails(clientId) {
+  const [labs, sups, cis, fls, ob] = await Promise.all([
+    sb.from('labs').select('*').eq('client_id', clientId).order('date', { ascending: false }),
+    sb.from('supplements').select('*').eq('client_id', clientId).order('sort_order', { ascending: true }),
+    sb.from('check_ins').select('*').eq('client_id', clientId).order('date', { ascending: false }),
+    sb.from('food_logs').select('*').eq('client_id', clientId).order('date', { ascending: false }),
+    sb.from('onboarding').select('*').eq('client_id', clientId).maybeSingle()
+  ]);
+
+  const c = DATA.clients.find(x => x.id === clientId);
+  if (!c) return;
+  c.labs = labs.data || [];
+  c.supplements = sups.data || [];
+  c.checkIns = cis.data || [];
+  c.foodLogs = fls.data || [];
+  c.onboarding = ob.data || { client_id: clientId, submitted: false, medical_history: '', lifestyle: '', current_meds: '' };
+}
+
+function getClient(id) {
+  const cid = id || VIEWING_CLIENT_ID || MY_CLIENT_ID;
+  return DATA.clients.find(c => c.id === cid);
+}
+
+/* ============================================================
+   AUTH UI
+   ============================================================ */
+function hideAll() {
+  ['loadingScreen','loginScreen','checkEmailScreen','noAccessScreen','app']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+}
+function showLoading() { hideAll(); document.getElementById('loadingScreen').style.display = 'flex'; }
+function showLogin()   { hideAll(); document.getElementById('loginScreen').style.display = 'flex'; }
+function showError(msg) {
+  const el = document.getElementById('loginError');
+  if (el) el.textContent = msg || '';
+}
+function backToLogin() {
+  showLogin();
+  document.getElementById('loginEmail').value = '';
+  showError('');
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const btn = document.getElementById('loginBtn');
+  showError('');
+  if (!email) return;
+  btn.disabled = true; btn.textContent = 'Sending…';
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+  });
+  btn.disabled = false; btn.textContent = 'Send me a login link';
+  if (error) { showError(error.message); return; }
+  document.getElementById('checkEmailAddr').textContent = email;
+  hideAll(); document.getElementById('checkEmailScreen').style.display = 'flex';
+});
+
+async function signOut() {
+  await sb.auth.signOut();
+}
+
+function enterApp() {
+  hideAll();
+  document.getElementById('app').style.display = 'block';
+  const badge = document.getElementById('userBadge');
+  if (IS_COACH) {
+    badge.textContent = 'Coach';
+    badge.classList.add('coach');
+  } else {
+    const c = getClient();
+    badge.textContent = c ? c.name : CURRENT_USER.email;
+    badge.classList.remove('coach');
+  }
+}
+
+/* ============================================================
+   PROGRAM PROGRESS
+   ============================================================ */
+function programProgress(startDateStr) {
+  if (!startDateStr) return { pct: 0, weeksDone: 0, weeksTotal: 26, weeksLeft: 26, daysLeft: 182, endDate: '' };
+  const start = new Date(startDateStr + 'T00:00:00');
+  const end = new Date(start); end.setMonth(end.getMonth() + 6);
+  const now = new Date();
+  const totalMs = end - start;
+  const doneMs = Math.max(0, Math.min(totalMs, now - start));
+  const pct = Math.round((doneMs / totalMs) * 100);
+  const weeksTotal = Math.round(totalMs / (7*864e5));
+  const weeksDone = Math.max(0, Math.floor(doneMs / (7*864e5)));
+  const weeksLeft = Math.max(0, weeksTotal - weeksDone);
+  const daysLeft = Math.max(0, Math.ceil((end - now) / 864e5));
+  return { pct, weeksDone, weeksTotal, weeksLeft, daysLeft, endDate: end.toISOString().slice(0,10), startDate: startDateStr };
+}
+
+function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function fmtDateTime(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toDateTimeLocal(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/* ============================================================
+   CLIENT VIEW (rendering)
+   ============================================================ */
+function renderClientView(clientId) {
+  const c = getClient(clientId);
+  if (!c) { renderCoachHome(); return; }
+  VIEWING_CLIENT_ID = c.id;
+  CURRENT_TAB = CURRENT_TAB || 'overview';
+  const prog = programProgress(c.start_date);
+
+  const main = document.getElementById('mainView');
+  main.innerHTML = `
+    ${IS_COACH ? `
+      <div class="coach-bar">
+        <div>Viewing <strong>${escapeHtml(c.name)}</strong> as coach</div>
+        <div class="actions">
+          <button class="btn ghost tiny" onclick="renderCoachHome()">← Back to clients</button>
+          <button class="btn tiny" onclick="openClientEditor('${c.id}')">Edit client</button>
+          <button class="btn danger tiny" onclick="deleteClient('${c.id}')">Delete</button>
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="hero">
+      <div class="greeting">Welcome back</div>
+      <h1>${escapeHtml((c.name||'').split(' ')[0] || c.name || '')}</h1>
+      <div class="sub">${escapeHtml(c.current_focus || 'Your six-month journey to feeling aligned.')}</div>
+
+      <div class="progress-block">
+        <div class="progress-row">
+          <span>Program progress</span>
+          <span>${prog.pct}% &middot; ${prog.weeksDone} of ${prog.weeksTotal} weeks</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">${prog.weeksLeft}</div><div class="lbl">Weeks remaining</div></div>
+        <div class="hero-stat"><div class="num">${c.next_call_at ? fmtDateTime(c.next_call_at).split(',')[0] : '—'}</div><div class="lbl">Next call</div></div>
+        <div class="hero-stat"><div class="num">${fmtDate(prog.endDate)}</div><div class="lbl">Program ends</div></div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      ${tabBtn('overview', 'Overview')}
+      ${tabBtn('labs', 'Labs')}
+      ${tabBtn('supplements', 'Supplements')}
+      ${tabBtn('onboarding', 'Onboarding')}
+      ${tabBtn('checkins', 'Check-ins')}
+      ${tabBtn('resources', 'Resources')}
+    </div>
+
+    <div id="tabContent"></div>
+  `;
+  renderTab(c);
+}
+function tabBtn(key, label) {
+  return `<button class="tab ${CURRENT_TAB===key?'active':''}" data-tab="${key}" onclick="setTab('${key}')">${label}</button>`;
+}
+function setTab(t) {
+  CURRENT_TAB = t;
+  document.querySelectorAll('#tabs .tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === t);
+  });
+  renderTab(getClient());
+  const tc = document.getElementById('tabContent');
+  if (tc && window.innerWidth < 720) tc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderTab(c) {
+  const el = document.getElementById('tabContent');
+  if (!el) return;
+  if (!c) { el.innerHTML = '<div class="empty">Could not load client data.</div>'; return; }
+  if (CURRENT_TAB === 'overview')      el.innerHTML = renderOverview(c);
+  else if (CURRENT_TAB === 'labs')        el.innerHTML = renderLabs(c);
+  else if (CURRENT_TAB === 'supplements') el.innerHTML = renderSupplements(c);
+  else if (CURRENT_TAB === 'onboarding')  el.innerHTML = renderOnboarding(c);
+  else if (CURRENT_TAB === 'checkins')    el.innerHTML = renderCheckins(c);
+  else if (CURRENT_TAB === 'resources')   el.innerHTML = renderResources(c);
+}
+
+/* ===== OVERVIEW ===== */
+function renderOverview(c) {
+  const isCoach = IS_COACH;
+  return `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>Your next call</h2></div>
+        ${c.next_call_at ? `
+          <div style="font-size:18px; font-weight:600;">${escapeHtml(fmtDateTime(c.next_call_at))}</div>
+          <div class="small" style="margin-top:6px;">${escapeHtml(c.next_call_notes || '')}</div>
+          <div style="margin-top:14px;">
+            ${DATA.links.practiceBetterBookCall ? `<a class="btn ghost tiny" href="${escapeHtml(DATA.links.practiceBetterBookCall)}" target="_blank">Reschedule in Practice Better</a>` : ''}
+          </div>
+        ` : `<div class="empty">No call scheduled yet.</div>`}
+        ${isCoach ? `
+          <details class="coach-edit">
+            <summary>Coach: edit next call</summary>
+            <div class="row"><div><label>Date & time</label><input type="datetime-local" id="ed_nextDate" value="${escapeHtml(toDateTimeLocal(c.next_call_at))}"></div></div>
+            <div class="field" style="margin-top:10px;"><label>Notes</label><input id="ed_nextNotes" value="${escapeHtml(c.next_call_notes || '')}"></div>
+            <button class="btn tiny" onclick="saveNextCall('${c.id}')">Save</button>
+          </details>
+        ` : ''}
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Current focus</h2></div>
+        <p>${escapeHtml(c.current_focus || 'Your coach will outline your current focus here.')}</p>
+        ${isCoach ? `
+          <details class="coach-edit">
+            <summary>Coach: edit focus</summary>
+            <div class="field"><label>Current focus</label><textarea id="ed_focus">${escapeHtml(c.current_focus || '')}</textarea></div>
+            <button class="btn tiny" onclick="saveFocus('${c.id}')">Save</button>
+          </details>
+        ` : ''}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Quick links</h2></div>
+      ${quickLinksHTML()}
+    </div>
+
+    ${isCoach ? `
+      <div class="card">
+        <div class="card-head"><h2>Coach notes (private)</h2></div>
+        <textarea id="ed_coachNotes">${escapeHtml(c.coach_notes || '')}</textarea>
+        <div style="margin-top:10px;"><button class="btn tiny" onclick="saveCoachNotes('${c.id}')">Save notes</button></div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function quickLinksHTML() {
+  const L = DATA.links || {};
+  const tile = (href, ico, ttl, sub) =>
+    href ? `<a class="link-tile" href="${escapeHtml(href)}" target="_blank" rel="noopener">
+      <div class="ico">${ico}</div><div><div class="ttl">${ttl}</div><div class="sub">${sub}</div></div>
+    </a>` : '';
+  const mailto = `mailto:alignedbyavery@gmail.com`;
+  return `<div class="link-grid">
+    ${tile(L.course, '📚', 'Course materials', 'Log in to your modules')}
+    ${tile(mailto, '✉️', 'Email Avery', 'alignedbyavery@gmail.com')}
+    ${tile(L.telegram, '💬', 'Telegram', 'Message me directly')}
+    ${tile(L.fullscript, '🌿', 'Fullscript', 'Order your supplements')}
+    ${tile(L.practiceBetterPortal, '📋', 'Practice Better', 'Your client portal')}
+    ${tile(L.practiceBetterFoodLog, '🍽️', 'Food log', 'Log meals in Practice Better')}
+    ${tile(L.practiceBetterBookCall, '📅', 'Book a call', 'Schedule your next session')}
+  </div>`;
+}
+
+/* ===== LABS ===== */
+function renderLabs(c) {
+  const isCoach = IS_COACH;
+  const rows = (c.labs || []).map(l => `
+    <tr>
+      <td><strong>${escapeHtml(l.name || '')}</strong></td>
+      <td>${escapeHtml(fmtDate(l.date))}</td>
+      <td class="small">${escapeHtml(l.notes || '')}</td>
+      <td>${l.url ? `<a class="btn ghost tiny" href="${escapeHtml(l.url)}" target="_blank">Open</a>` : `<span class="pill muted">Pending</span>`}</td>
+      ${isCoach ? `<td><button class="btn tiny" onclick="openLabEditor('${c.id}', '${l.id}')">Edit</button> <button class="btn danger tiny" onclick="deleteLab('${l.id}')">×</button></td>` : ''}
+    </tr>
+  `).join('');
+  return `
+    <div class="card">
+      <div class="card-head">
+        <h2>Your labs</h2>
+        ${DATA.links.labFinder ? `<a class="btn ghost tiny" href="${escapeHtml(DATA.links.labFinder)}" target="_blank">Find your labs →</a>` : ''}
+      </div>
+      ${rows ? `<table>
+          <thead><tr><th>Test</th><th>Date</th><th>Notes</th><th>Result</th>${isCoach?'<th></th>':''}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>` : `<div class="empty">No labs added yet.</div>`}
+      ${isCoach ? `<div style="margin-top:14px;"><button class="btn" onclick="openLabEditor('${c.id}', null)">+ Add lab</button></div>` : ''}
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:8px;">Need to find your labs?</h4>
+      <p class="small">Use the link above to access your lab portal. Once you've downloaded a result, send it to <a href="mailto:alignedbyavery@gmail.com">alignedbyavery@gmail.com</a> or upload to Practice Better and I'll add it here.</p>
+    </div>
+  `;
+}
+
+/* ===== SUPPLEMENTS (client-editable) ===== */
+function renderSupplements(c) {
+  const rows = (c.supplements || []).map(s => `
+    <tr data-sid="${s.id}">
+      <td><input data-f="name"      data-id="${s.id}" value="${escapeHtml(s.name||'')}"      placeholder="Supplement name"></td>
+      <td><input data-f="dosage"    data-id="${s.id}" value="${escapeHtml(s.dosage||'')}"    placeholder="e.g. 500 mg"></td>
+      <td><input data-f="frequency" data-id="${s.id}" value="${escapeHtml(s.frequency||'')}" placeholder="e.g. AM with food"></td>
+      <td><input data-f="notes"     data-id="${s.id}" value="${escapeHtml(s.notes||'')}"     placeholder="Notes"></td>
+      <td><button class="btn danger tiny" onclick="deleteSupplement('${s.id}')">×</button></td>
+    </tr>
+  `).join('');
+
+  return `
+    <div class="card">
+      <div class="card-head">
+        <h2>Your supplements</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn ghost tiny" onclick="emailSupplementsToAvery('${c.id}')">📧 Send list to Avery</button>
+          ${DATA.links.fullscript ? `<a class="btn tan tiny" href="${escapeHtml(DATA.links.fullscript)}" target="_blank">Order on Fullscript →</a>` : ''}
+        </div>
+      </div>
+      <p class="small">Keep this list current. Edits save automatically as you type.</p>
+      ${rows ? `<table style="margin-top:12px;">
+          <thead><tr><th>Name</th><th>Dosage</th><th>Frequency</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="supBody">${rows}</tbody>
+        </table>` : `<div class="empty">No supplements added yet — tap "Add supplement" below.</div>`}
+      <div style="margin-top:14px;"><button class="btn" onclick="addSupplement('${c.id}')">+ Add supplement</button></div>
+    </div>
+  `;
+}
+
+/* ===== ONBOARDING ===== */
+function renderOnboarding(c) {
+  const isCoach = IS_COACH;
+  const o = c.onboarding || {};
+  return `
+    <div class="card">
+      <div class="card-head">
+        <h2>Onboarding intake</h2>
+        ${o.submitted ? `<span class="pill sage">Submitted</span>` : `<span class="pill tan">Not yet submitted</span>`}
+      </div>
+      ${!o.submitted && DATA.links.onboardingForm ? `
+        <p>Please complete your intake form to get started:</p>
+        <a class="btn" href="${escapeHtml(DATA.links.onboardingForm)}" target="_blank">Open intake form →</a>
+      ` : ''}
+      ${o.submitted ? `
+        <div class="stack">
+          <div><h4>Medical history</h4><p>${escapeHtml(o.medical_history || '—')}</p></div>
+          <div><h4>Lifestyle</h4><p>${escapeHtml(o.lifestyle || '—')}</p></div>
+          <div><h4>Current medications</h4><p>${escapeHtml(o.current_meds || '—')}</p></div>
+        </div>
+      ` : ''}
+      ${isCoach ? `
+        <details class="coach-edit">
+          <summary>Coach: edit onboarding</summary>
+          <div class="field"><label><input type="checkbox" id="ed_submitted" ${o.submitted ? 'checked' : ''}> Marked as submitted</label></div>
+          <div class="field"><label>Medical history</label><textarea id="ed_med">${escapeHtml(o.medical_history || '')}</textarea></div>
+          <div class="field"><label>Lifestyle</label><textarea id="ed_life">${escapeHtml(o.lifestyle || '')}</textarea></div>
+          <div class="field"><label>Current medications</label><textarea id="ed_meds">${escapeHtml(o.current_meds || '')}</textarea></div>
+          <button class="btn tiny" onclick="saveOnboarding('${c.id}')">Save</button>
+        </details>
+      ` : ''}
+    </div>
+  `;
+}
+
+/* ===== CHECK-INS / FOOD LOGS ===== */
+function renderCheckins(c) {
+  const history = (c.checkIns || []).map(ci => `
+    <div class="info-row">
+      <div>
+        <div style="font-weight:600;">${escapeHtml(fmtDate(ci.date))}</div>
+        <div class="meta">${escapeHtml(ci.summary || '')}</div>
+      </div>
+    </div>
+  `).join('');
+  const foodHistory = (c.foodLogs || []).map(fl => `
+    <div class="info-row">
+      <div>
+        <div style="font-weight:600;">${escapeHtml(fmtDate(fl.date))}</div>
+        <div class="meta">${escapeHtml(fl.summary || '')}</div>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="card">
+      <div class="card-head"><h2>Weekly check-in &amp; food log</h2></div>
+      <p>Submitting these on time keeps me up-to-date so we can adjust as we go.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+        ${DATA.links.practiceBetterCheckIn ? `<a class="btn" href="${escapeHtml(DATA.links.practiceBetterCheckIn)}" target="_blank">📝 Fill out check-in form →</a>` : `<span class="pill muted">Check-in link not set yet</span>`}
+        ${DATA.links.practiceBetterFoodLog ? `<a class="btn tan" href="${escapeHtml(DATA.links.practiceBetterFoodLog)}" target="_blank">🍽️ Log your food →</a>` : `<span class="pill muted">Food log link not set yet</span>`}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Check-in history</h2></div>
+      ${history || `<div class="empty">No check-ins logged yet. (These will show up automatically once Practice Better sync is set up.)</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Food log history</h2></div>
+      ${foodHistory || `<div class="empty">No food logs yet. (These will show up automatically once Practice Better sync is set up.)</div>`}
+    </div>
+  `;
+}
+
+/* ===== RESOURCES ===== */
+function renderResources(c) {
+  return `
+    <div class="card">
+      <div class="card-head"><h2>Everything you need</h2></div>
+      ${quickLinksHTML()}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Quick contact</h2></div>
+      <div class="link-grid">
+        <a class="link-tile" href="mailto:alignedbyavery@gmail.com">
+          <div class="ico">✉️</div><div><div class="ttl">Email</div><div class="sub">alignedbyavery@gmail.com</div></div>
+        </a>
+        ${DATA.links.telegram ? `<a class="link-tile" href="${escapeHtml(DATA.links.telegram)}" target="_blank">
+          <div class="ico">💬</div><div><div class="ttl">Telegram</div><div class="sub">For quick questions</div></div>
+        </a>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   COACH HOME
+   ============================================================ */
+function renderCoachHome() {
+  VIEWING_CLIENT_ID = null;
+  const main = document.getElementById('mainView');
+  const tiles = DATA.clients.map(c => {
+    const p = programProgress(c.start_date);
+    return `
+      <div class="client-tile" onclick="enterClient('${c.id}')">
+        <div class="name">${escapeHtml(c.name)}</div>
+        <div class="meta">${escapeHtml(c.email)}${c.user_id ? ' · ✓ has account' : ' · awaiting first login'}</div>
+        <div class="mini-bar"><div class="mini-fill" style="width:${p.pct}%"></div></div>
+        <div class="mini-stats">
+          <span>${p.pct}% complete</span>
+          <span>${p.weeksLeft} wks left</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  main.innerHTML = `
+    <div class="hero">
+      <div class="greeting">Coach view</div>
+      <h1>Your clients</h1>
+      <div class="sub">${DATA.clients.length} client${DATA.clients.length===1?'':'s'} · ${new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' })}</div>
+    </div>
+
+    <div class="coach-bar">
+      <div><strong>Manage your practice</strong> · <span class="small">Synced to Supabase</span></div>
+      <div class="actions">
+        <button class="btn" onclick="openClientEditor()">+ Add client</button>
+        <button class="btn ghost tiny" onclick="openLinksEditor()">Edit shared links</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Clients</h2></div>
+      ${DATA.clients.length ? `<div class="client-list">${tiles}</div>` : `<div class="empty">No clients yet — click "+ Add client".</div>`}
+    </div>
+  `;
+}
+
+async function enterClient(cid) {
+  CURRENT_TAB = 'overview';
+  showLoading();
+  await loadClientDetails(cid);
+  enterApp();
+  renderClientView(cid);
+}
+
+/* ============================================================
+   COACH ACTIONS
+   ============================================================ */
+async function saveNextCall(cid) {
+  const dateVal = document.getElementById('ed_nextDate').value;
+  const notes = document.getElementById('ed_nextNotes').value;
+  const { error } = await sb.from('clients').update({
+    next_call_at: dateVal ? new Date(dateVal).toISOString() : null,
+    next_call_notes: notes
+  }).eq('id', cid);
+  if (error) { toast('Save failed: ' + error.message); return; }
+  await refreshClient(cid); toast('Saved'); renderClientView(cid);
+}
+async function saveFocus(cid) {
+  const focus = document.getElementById('ed_focus').value;
+  const { error } = await sb.from('clients').update({ current_focus: focus }).eq('id', cid);
+  if (error) { toast('Save failed: ' + error.message); return; }
+  await refreshClient(cid); toast('Saved'); renderClientView(cid);
+}
+async function saveCoachNotes(cid) {
+  const notes = document.getElementById('ed_coachNotes').value;
+  const { error } = await sb.from('clients').update({ coach_notes: notes }).eq('id', cid);
+  if (error) { toast('Save failed: ' + error.message); return; }
+  await refreshClient(cid); toast('Notes saved');
+}
+async function saveOnboarding(cid) {
+  const payload = {
+    client_id: cid,
+    submitted: document.getElementById('ed_submitted').checked,
+    medical_history: document.getElementById('ed_med').value,
+    lifestyle: document.getElementById('ed_life').value,
+    current_meds: document.getElementById('ed_meds').value
+  };
+  const { error } = await sb.from('onboarding').upsert(payload, { onConflict: 'client_id' });
+  if (error) { toast('Save failed: ' + error.message); return; }
+  await loadClientDetails(cid); toast('Saved'); renderClientView(cid);
+}
+
+/* LABS */
+function openLabEditor(cid, labId) {
+  const c = getClient(cid);
+  const isNew = !labId;
+  const l = isNew ? { name:'', date:new Date().toISOString().slice(0,10), url:'', notes:'' } : (c.labs.find(x=>x.id===labId) || {});
+  openModal(`
+    <h3>${isNew ? 'Add lab' : 'Edit lab'}</h3>
+    <div class="field"><label>Name</label><input id="lab_name" value="${escapeHtml(l.name||'')}" placeholder="e.g. GI Map"></div>
+    <div class="field"><label>Date</label><input type="date" id="lab_date" value="${escapeHtml(l.date||'')}"></div>
+    <div class="field"><label>Link to result (URL)</label><input id="lab_url" value="${escapeHtml(l.url||'')}" placeholder="https://..."></div>
+    <div class="field"><label>Notes</label><textarea id="lab_notes">${escapeHtml(l.notes||'')}</textarea></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveLab('${cid}', ${isNew ? 'null' : `'${labId}'`})">Save</button>
+    </div>
+  `);
+}
+async function saveLab(cid, labId) {
+  const payload = {
+    client_id: cid,
+    name: document.getElementById('lab_name').value,
+    date: document.getElementById('lab_date').value || null,
+    url:  document.getElementById('lab_url').value,
+    notes: document.getElementById('lab_notes').value
+  };
+  let res;
+  if (labId) res = await sb.from('labs').update(payload).eq('id', labId);
+  else       res = await sb.from('labs').insert(payload);
+  if (res.error) { toast('Save failed: ' + res.error.message); return; }
+  closeModal(); await loadClientDetails(cid); toast('Lab saved'); renderClientView(cid);
+}
+async function deleteLab(labId) {
+  if (!confirm('Delete this lab entry?')) return;
+  const cid = VIEWING_CLIENT_ID;
+  const { error } = await sb.from('labs').delete().eq('id', labId);
+  if (error) { toast('Delete failed: ' + error.message); return; }
+  await loadClientDetails(cid); renderClientView(cid);
+}
+
+/* SUPPLEMENTS — debounced auto-save */
+const supTimers = {};
+document.addEventListener('input', e => {
+  const f = e.target.dataset.f, id = e.target.dataset.id;
+  if (!f || !id) return;
+  // optimistic local update
+  const c = getClient();
+  if (c) {
+    const s = (c.supplements || []).find(x => x.id === id);
+    if (s) s[f] = e.target.value;
+  }
+  // debounced save
+  clearTimeout(supTimers[id]);
+  supTimers[id] = setTimeout(async () => {
+    const update = {};
+    update[f] = e.target.value;
+    const { error } = await sb.from('supplements').update(update).eq('id', id);
+    if (error) toast('Save failed: ' + error.message);
+  }, 400);
+});
+async function addSupplement(cid) {
+  const c = getClient(cid);
+  const sortOrder = (c.supplements || []).length;
+  const { data, error } = await sb.from('supplements').insert({
+    client_id: cid, name: '', dosage: '', frequency: '', notes: '', sort_order: sortOrder
+  }).select().single();
+  if (error) { toast('Save failed: ' + error.message); return; }
+  c.supplements = c.supplements || [];
+  c.supplements.push(data);
+  renderClientView(cid);
+}
+async function deleteSupplement(supId) {
+  const cid = VIEWING_CLIENT_ID || MY_CLIENT_ID;
+  const { error } = await sb.from('supplements').delete().eq('id', supId);
+  if (error) { toast('Delete failed: ' + error.message); return; }
+  await loadClientDetails(cid); renderClientView(cid);
+}
+function emailSupplementsToAvery(cid) {
+  const c = getClient(cid);
+  const lines = (c.supplements||[]).map(s =>
+    `• ${s.name} — ${s.dosage} (${s.frequency})${s.notes ? ' — ' + s.notes : ''}`
+  ).join('\n');
+  const body = `Hi Avery,\n\nHere's my current supplement list:\n\n${lines}\n\n— ${c.name}`;
+  window.location.href = `mailto:alignedbyavery@gmail.com?subject=${encodeURIComponent('Supplement update — ' + c.name)}&body=${encodeURIComponent(body)}`;
+}
+
+/* CLIENT EDITOR (add/edit/delete) */
+function openClientEditor(cid) {
+  const isNew = !cid;
+  const c = isNew ? { name:'', email:'', phone_last4:'', start_date: new Date().toISOString().slice(0,10) } : (DATA.clients.find(x=>x.id===cid) || {});
+  openModal(`
+    <h3>${isNew ? 'Add client' : 'Edit client'}</h3>
+    <div class="field"><label>Full name</label><input id="cl_name" value="${escapeHtml(c.name||'')}"></div>
+    <div class="row">
+      <div class="field"><label>Email</label><input type="email" id="cl_email" value="${escapeHtml(c.email||'')}"></div>
+      <div class="field shrink" style="flex:0 0 130px;"><label>Last 4 phone</label><input id="cl_phone" maxlength="4" value="${escapeHtml(c.phone_last4||'')}"></div>
+    </div>
+    <div class="field"><label>Program start date</label><input type="date" id="cl_start" value="${escapeHtml(c.start_date||'')}"></div>
+    <p class="small">Once you save, share the dashboard URL with the client. They'll log in with this same email — no password needed (magic link).</p>
+    <div class="modal-actions">
+      ${!isNew ? `<button class="btn danger" onclick="deleteClient('${c.id}')">Delete</button>` : ''}
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveClient(${isNew ? 'null' : `'${c.id}'`})">Save</button>
+    </div>
+  `);
+}
+async function saveClient(cid) {
+  const payload = {
+    name:        document.getElementById('cl_name').value.trim(),
+    email:       document.getElementById('cl_email').value.trim().toLowerCase(),
+    phone_last4: document.getElementById('cl_phone').value.trim(),
+    start_date:  document.getElementById('cl_start').value || null
+  };
+  if (!payload.name || !payload.email) { alert('Name and email are required.'); return; }
+  let res;
+  if (cid) res = await sb.from('clients').update(payload).eq('id', cid);
+  else     res = await sb.from('clients').insert(payload).select().single();
+  if (res.error) { alert('Save failed: ' + res.error.message); return; }
+  closeModal();
+  await loadAllClients();
+  toast(cid ? 'Saved' : 'Client added');
+  cid ? renderClientView(cid) : renderCoachHome();
+}
+async function deleteClient(cid) {
+  if (!confirm('Delete this client and all their data? This cannot be undone.')) return;
+  const { error } = await sb.from('clients').delete().eq('id', cid);
+  if (error) { alert('Delete failed: ' + error.message); return; }
+  closeModal(); await loadAllClients(); renderCoachHome();
+}
+
+/* SHARED LINKS EDITOR */
+function openLinksEditor() {
+  const L = DATA.links || {};
+  const fld = (key, label, hint) => `
+    <div class="field"><label>${label}</label>
+      <input id="lk_${key}" value="${escapeHtml(L[key]||'')}" placeholder="${hint||''}">
+    </div>`;
+  openModal(`
+    <h3>Shared links</h3>
+    <p class="small">These appear on every client's dashboard.</p>
+    ${fld('course','Course materials login')}
+    ${fld('telegram','Telegram link')}
+    ${fld('fullscript','Fullscript dispensary')}
+    ${fld('practiceBetterPortal','Practice Better — client portal')}
+    ${fld('practiceBetterCheckIn','Practice Better — check-in form')}
+    ${fld('practiceBetterFoodLog','Practice Better — food log')}
+    ${fld('practiceBetterBookCall','Practice Better — book a call')}
+    ${fld('onboardingForm','Onboarding intake form')}
+    ${fld('labFinder','Lab portal (where clients find labs)')}
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveLinks()">Save</button>
+    </div>
+  `);
+}
+async function saveLinks() {
+  const keys = ['course','telegram','fullscript','practiceBetterPortal','practiceBetterCheckIn','practiceBetterFoodLog','practiceBetterBookCall','onboardingForm','labFinder'];
+  const newLinks = {};
+  keys.forEach(k => newLinks[k] = document.getElementById('lk_'+k).value.trim());
+  const { error } = await sb.from('settings').update({ links: newLinks }).eq('id', 1);
+  if (error) { alert('Save failed: ' + error.message); return; }
+  DATA.links = newLinks; closeModal(); toast('Links saved'); renderCoachHome();
+}
+
+/* HELPERS */
+async function refreshClient(cid) {
+  const { data } = await sb.from('clients').select('*').eq('id', cid).maybeSingle();
+  if (!data) return;
+  const idx = DATA.clients.findIndex(c => c.id === cid);
+  if (idx >= 0) {
+    // preserve nested data we already loaded
+    data.labs = DATA.clients[idx].labs;
+    data.supplements = DATA.clients[idx].supplements;
+    data.checkIns = DATA.clients[idx].checkIns;
+    data.foodLogs = DATA.clients[idx].foodLogs;
+    data.onboarding = DATA.clients[idx].onboarding;
+    DATA.clients[idx] = data;
+  }
+}
+
+/* MODAL & TOAST */
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('show');
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toast);
+  window._toast = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* GO! */
+init();
+</script>
+
+</body>
+</html>
